@@ -98,10 +98,13 @@ def test_update():
         temp.update(pair)
 
 
-@pytest.mark.parametrize('mapping', [
-    ValueSortedDict(a=2),
-    ItemSortedDict(lambda key, value: value, a=2),
-])
+@pytest.mark.parametrize(
+    'mapping',
+    [
+        ValueSortedDict(a=2),
+        ItemSortedDict(lambda key, value: value, a=2),
+    ],
+)
 def test_union_preserves_sorter(mapping):
     result = mapping | {'b': 1}
     assert type(result) is type(mapping)
@@ -110,3 +113,7 @@ def test_union_preserves_sorter(mapping):
     assert (mapping | {'a': 4})['a'] == 4
     assert ({'a': 4} | mapping)['a'] == 2
     assert list(mapping.items()) == [('a', 2)]
+    with pytest.raises(TypeError):
+        mapping | 1
+    with pytest.raises(TypeError):
+        1 | mapping
