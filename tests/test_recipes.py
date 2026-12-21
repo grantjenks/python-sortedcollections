@@ -58,3 +58,13 @@ def test_segment_list_setitem_slice():
     sl = SegmentList()
     with pytest.raises(NotImplementedError):
         sl[:] = [0]
+
+
+def test_segment_list_arithmetic():
+    values = SegmentList([3, 1])
+    assert isinstance(values + [2], SegmentList)
+    assert list(values + [2]) == [3, 1, 2]
+    assert list([2] + values) == [2, 3, 1]
+    assert list(values * 2) == list(2 * values) == [3, 1, 3, 1]
+    assert list(values * 0) == []
+    assert list(values) == [3, 1]
