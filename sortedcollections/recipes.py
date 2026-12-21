@@ -220,6 +220,10 @@ class OrderedSet(abc.MutableSet, abc.Sequence):
 
     count = __contains__
 
+    def __copy__(self):
+        "Return an independent set containing the same elements in order."
+        return type(self)(self)
+
     def __iter__(self):
         "``iter(ordered_set)``"
         return iter(self._nums.values())
