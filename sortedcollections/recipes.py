@@ -4,7 +4,7 @@
 
 from collections import abc
 from copy import deepcopy
-from itertools import count
+from itertools import chain, count
 
 from sortedcontainers import SortedDict, SortedKeyList, SortedSet
 from sortedcontainers.sortedlist import recursive_repr
@@ -49,7 +49,19 @@ class IndexableSet(SortedSet):
         return self.__class__, (set(self),)
 
 
-class ItemSortedDict(SortedDict):
+class _SortedMappingUnion:
+    def __or__(self, other):
+        if not isinstance(other, abc.Mapping):
+            return NotImplemented
+        return type(self)(self._func, chain(self.items(), other.items()))
+
+    def __ror__(self, other):
+        if not isinstance(other, abc.Mapping):
+            return NotImplemented
+        return type(self)(self._func, chain(other.items(), self.items()))
+
+
+class ItemSortedDict(_SortedMappingUnion, SortedDict):
     """Sorted dictionary with key-function support for item pairs.
 
     Requires key function callable specified as the first argument. The
@@ -106,7 +118,7 @@ class ItemSortedDict(SortedDict):
         return self.__class__(self._func, items)
 
 
-class ValueSortedDict(SortedDict):
+class ValueSortedDict(_SortedMappingUnion, SortedDict):
     """Sorted dictionary that maintains (key, value) item pairs sorted by value.
 
     - ``ValueSortedDict()`` -> new empty dictionary.
