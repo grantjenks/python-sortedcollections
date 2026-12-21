@@ -4,7 +4,7 @@
 
 from collections import abc
 from copy import deepcopy
-from itertools import count
+from itertools import chain, count
 
 from sortedcontainers import SortedDict, SortedKeyList, SortedSet
 from sortedcontainers.sortedlist import recursive_repr
@@ -284,6 +284,17 @@ class SegmentList(SortedKeyList):
     def zero(_):
         "Return 0."
         return 0
+
+    def __add__(self, other):
+        return type(self)(chain(self, other))
+
+    def __radd__(self, other):
+        return type(self)(chain(other, self))
+
+    def __mul__(self, num):
+        return type(self)(list(self) * num)
+
+    __rmul__ = __mul__
 
     def __setitem__(self, index, value):
         if isinstance(index, slice):
