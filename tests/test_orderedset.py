@@ -1,6 +1,7 @@
 "Test sortedcollections.OrderedSet."
 
 import random
+from copy import copy
 
 import pytest
 
@@ -83,3 +84,13 @@ def test_discard():
 def test_repr():
     os = OrderedSet()
     assert repr(os) == 'OrderedSet([])'
+
+
+def test_shallow_copy_is_independent():
+    item = object()
+    original = OrderedSet([item, 'b'])
+    clone = copy(original)
+    clone.discard('b')
+    clone.add('c')
+    assert list(original) == [item, 'b']
+    assert list(clone) == [item, 'c']
