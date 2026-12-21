@@ -1,6 +1,7 @@
 "Test sortedcollections.OrderedDict"
 
 import pickle
+from copy import deepcopy
 
 import pytest
 
@@ -164,3 +165,12 @@ def test_equality():
     assert od != {}
     assert od != OrderedDict()
     od._check()
+
+
+def test_recursive_values():
+    mapping = OrderedDict(first=1)
+    mapping['self'] = mapping
+    for restored in (deepcopy(mapping), pickle.loads(pickle.dumps(mapping))):
+        assert restored is not mapping
+        assert restored['self'] is restored
+        assert restored.keys()[:] == ['first', 'self']

@@ -172,7 +172,7 @@ class OrderedDict(dict):
 
     def __reduce__(self):
         "Support for pickling serialization."
-        return (self.__class__, (list(self.items()),))
+        return (self.__class__, (), None, None, iter(self.items()))
 
     def copy(self):
         "Return shallow copy of mapping."
